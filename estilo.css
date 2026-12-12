@@ -1,0 +1,35 @@
+/* 16:9: la diapositiva ocupa todo el lienzo de Reveal.js. */
+.reveal .slides section.diapositiva-fiel {
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.reveal .slides section.diapositiva-fiel > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.reveal .slides section.diapositiva-fiel img.lamina {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0;
+  box-shadow: none;
+}
+.reveal .slide-background { background-color: #fff; }

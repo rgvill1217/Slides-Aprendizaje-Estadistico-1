@@ -1,0 +1,211 @@
+---
+pagetitle: "Predicción subestacional de olas de calor en la costa norte del Perú"
+lang: es
+format:
+  revealjs:
+    theme: simple
+    css: estilo.css
+    width: 1920
+    height: 1080
+    margin: 0
+    center: false
+    controls: false
+    progress: false
+    slide-number: false
+    navigation-mode: linear
+    transition: none
+    background-transition: none
+    embed-resources: true
+    auto-stretch: false
+    menu: false
+    hash: true
+    title-slide: false
+---
+
+## Portada {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_01.png" alt="PUCP   /   GRUPO 4 Predicción subestacional de olas de calor en la costa norte del Perú Aprendizaje supervisado y regímenes climáticos antecedentes Ricardo Gutierrez  ·  Jean Pierre Ríos Aprendizaje Estadístico I   |   Diciembre 2026 HORIZONTES DE PREDICCIÓN 1–6 semanas de anticipación">
+```
+
+::: {.notes}
+0:15 min.
+Presentamos una evaluación retrospectiva de la predictibilidad del calor extremo en la costa norte del Perú. Estudiamos tanto los pronósticos como los estados climáticos que los anteceden.
+:::
+
+## Contexto y problemática {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_02.png" alt="01 / PROBLEMA ¿Con cuánta anticipación podemos prever el calor extremo? PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 02 La predicción subestacional busca cubrir el espacio entre el pronóstico meteorológico y el estacional. Relevancia El calor extremo afecta la salud, la agricultura y los recursos hídricos de la costa norte. Desafío La habilidad de pronóstico disminuye después de las primeras semanas; importa la memoria del sistema climático. Propuesta Comparar modelos estadísticos con climatología y persistencia, y caracterizar estados antecedentes. Antecedente metodológico: Weirich-Benet et al. (2023); contexto: Ford et al. (2018), SENAMHI (2021).">
+```
+
+::: {.notes}
+0:35 min.
+La escala subestacional conecta los pronósticos meteorológicos y estacionales. Anticipar calor extremo puede orientar decisiones sanitarias y agrícolas. La pregunta es si las variables climáticas aportan señal adicional a referencias simples, especialmente cuando nos alejamos del estado inicial.
+:::
+
+## Preguntas y objetivos de investigación {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_03.png" alt="01 / FORMULACIÓN Preguntas y objetivos de investigación PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 03 Pregunta principal ¿Qué habilidad tienen los modelos para pronosticar anomalías de Tmax y días de ola de calor, de 1 a 6 semanas, frente a climatología y persistencia? Pregunta complementaria ¿Qué regímenes antecedentes se identifican, qué tan estables son y cómo se asocian con la frecuencia de eventos y la habilidad predictiva? Objetivo general: evaluar el pronóstico supervisado e identificar regímenes antecedentes mediante aprendizaje no supervisado. 1. Desarrollar y evaluar regresión y clasificación. 2. Identificar la información predictiva por variable y plazo. 3. Comparar el desempeño con las referencias. 4. Caracterizar regímenes y evaluar su estabilidad. 5. Relacionar regímenes con eventos y habilidad.">
+```
+
+::: {.notes}
+0:40 min.
+La pregunta principal evalúa dos respuestas: una anomalía continua de Tmax y dos indicadores de calor. La complementaria busca regímenes climáticos antecedentes, sin usar la temperatura objetivo. Los cinco objetivos articulan la comparación de modelos, la importancia de los predictores y la caracterización de regímenes, para entender no solo cuánto podemos predecir sino en qué condiciones.
+:::
+
+## Datos y cobertura {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_04.png" alt="02 / DATOS Una serie regional diaria de 45 años PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 04 8 155 días originales 1981–2025 cobertura histórica 1–6 semanas de anticipación Fuentes y dominio Unidad de análisis y cobertura ERA5: Tmax, humedad, radiación, suelo y vientos a 850/500 hPa. CHIRPS: precipitación diaria. HadISST: SST mensual, región Niño 1+2. Dominio local: 3.5–6.5° S; 81–79.5° O. Día objetivo de diciembre a marzo. Noviembre–abril aporta datos de contexto; mayo–octubre no está cubierto. 8 280 fechas sin cobertura al completar el calendario: no se imputan. 5 291 días elegibles a 1 semana; 3 751 a 6 semanas.">
+```
+
+::: {.notes}
+0:40 min.
+Trabajamos con una serie diaria regional de ERA5, CHIRPS y HadISST. El día objetivo pertenece al verano austral. Los meses fuera de cobertura no se imputan. Los cuatro rezagos semanales hacen que el número de días elegibles disminuya a plazos largos, por lo que las muestras por horizonte no son idénticas.
+:::
+
+## Preprocesamiento y definición del evento {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_05.png" alt="03 / METODOLOGÍA De los registros diarios al problema predictivo PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 05 01 Anomalías Climatología diaria ±15 días y remoción de tendencia. 02 Suavizado Media móvil centrada de 7 días; estandarización. 03 Predictores 10 variables × 4 rezagos semanales = 40 características. 04 Respuesta Anomalía de Tmax (°C) y dos indicadores de excedencia. Para un día objetivo t y plazo h, se utilizan los rezagos h, h+1, h+2 y h+3 semanas. Regresión yₜ = anomalía suavizada de Tmax (°C) Clasificación Evento si anomalía estandarizada &gt; +1 σ o +1,5 σ (dos tareas independientes). El plazo se mide entre centros de ventanas. A h = 1, solo hay un día entre el fin del predictor más reciente y el inicio del objetivo.">
+```
+
+::: {.notes}
+0:50 min.
+Primero retiramos climatología diaria y tendencia lineal, luego suavizamos con una ventana centrada de siete días y estandarizamos. Por cada horizonte h usamos cuatro rezagos semanales de las diez variables, es decir, cuarenta características. Regresión pronostica la anomalía suavizada en grados Celsius; clasificación identifica días por encima de una o una y media desviaciones estándar. Las ventanas centradas implican que el plazo de una semana representa solo un día entre los bordes de las ventanas. Esta precisión explica la fuerza de la persistencia.
+:::
+
+## Metodología supervisada: Ridge, bosque aleatorio y boosting {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_06.png" alt="03 / METODOLOGÍA SUPERVISADA Tres mecanismos de aprendizaje para el mismo problema PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 06 Ridge · regularización min  SSE + α‖β‖² Ajusta una relación lineal con 40 características estandarizadas. Penaliza coeficientes grandes y controla la colinealidad sin eliminar variables. α = 0; 0,25; 0,5; 0,75; 1 Bosque aleatorio ŷ = promedio de árboles Cada árbol aprende reglas de división no lineales sobre una muestra bootstrap. El promedio reduce la varianza; captura interacciones. 50 árboles · profundidad 5–14 Mínimo por hoja: 5, 30 u 80 Boosting de gradiente Fₘ = Fₘ₋₁ + ν gₘ Construye árboles sucesivos que aproximan el gradiente negativo de la pérdida. Corrige errores de la etapa anterior. ν = 0,1 · 30–120 árboles Profundidad 2–4 · submuestra 70 % Misma entrada por horizonte: 10 variables × 4 rezagos. La regresión estima una anomalía en °C. Referencias: climatología (anomalía cero / clase modal) y persistencia (estado observado h semanas antes).">
+```
+
+::: {.notes}
+1:20 min.
+Los tres algoritmos reciben los mismos cuarenta predictores. Ridge minimiza el error cuadrático más una penalización L2: al aumentar alfa se contraen los coeficientes, lo cual ayuda frente a la colinealidad de los rezagos. No selecciona variables de forma explícita. El bosque ajusta cincuenta árboles por miembro sobre remuestras y promedia sus predicciones. Los cortes de los árboles permiten representar interacciones y no linealidad; la profundidad y el tamaño de hoja regulan la complejidad. En regresión el código utiliza todas las variables candidatas por división, mientras en clasificación usa el valor por defecto del estimador. Boosting, en contraste, agrega árboles secuencialmente para aproximar el gradiente negativo de la pérdida; en regresión corrige residuos y en clasificación optimiza pérdida logística. La tasa de aprendizaje es 0,1 y el submuestreo 70 por ciento. Las rejillas se evalúan por horizonte y tarea. La climatología y la persistencia permiten determinar si esta complejidad aporta una ventaja real.
+:::
+
+## Clasificación y calibración {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_07.png" alt="03 / METODOLOGÍA SUPERVISADA Clasificación: del puntaje continuo a una alerta PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 07 Ridge p = recortar(ŷ, 0, 1) Se ajusta Ridge a la respuesta 0/1. El puntaje queda acotado, pero no se garantiza calibración probabilística. Bosque y boosting p = sigmoide(aq + b) Pesos de clase balanceados; Platt se ajusta con predicciones de validación (q). Para Brier y AUC se usan salidas calibradas. Decisión binaria Alerta si el puntaje bruto alcanza o supera τ; se elige τ en desarrollo para B = (VP+FP)/(VP+FN) ≈ 1. Se congela en prueba. Evaluación por tarea Regresión: RMSE (selección) y correlación. Clasificación: Brier (selección), ROC-AUC, PR-AUC, EDI, TPR y FPR. Dos umbrales climáticos independientes (+1 σ y +1,5 σ); cada uno tiene su propio modelo y umbral de decisión.">
+```
+
+::: {.notes}
+1:05 min.
+Para clasificación, Ridge no es una logística: ajusta una respuesta de cero o uno y recorta los valores al intervalo unitario. Bosque y boosting emplean pesos balanceados y una calibración logística de Platt ajustada sobre predicciones de validación. El código aplica Platt a las salidas de cada miembro para las métricas probabilísticas. La decisión binaria usa en cambio el puntaje bruto: el umbral se busca para aproximar la frecuencia pronosticada a la observada, es decir, B cercano a uno. En la primera semana para el umbral de una desviación, los cortes son 0,29 para Ridge, 0,48 para bosque y 0,45 para boosting. Brier mide el error cuadrático de las probabilidades; AUC mide discriminación; precisión media y sensibilidad complementan la evaluación. En regresión usamos RMSE y correlación.
+:::
+
+## Estrategia de evaluación temporal {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_08.png" alt="03 / EVALUACIÓN Validación por temporadas y prueba cronológica PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 08 44 temporadas completas; 34 para desarrollo y 10 para prueba. 34 temporadas · 77 % 10 · 23 % 1982–2015 · Desarrollo 5 bloques consecutivos de temporadas, validación rotativa; búsqueda en rejilla y ajuste de umbrales. 2016–2025 · Prueba Evaluación de los ensambles; 15 miembros con bootstrap de temporadas. Se reporta aparte de la validación. PREPROCESAMIENTO Y FUGA DE INFORMACIÓN Limitación central: tendencia, climatología y σ se estimaron con 1982–2025, antes de la partición. Hay fuga de información; no se ha cuantificado su efecto sobre las métricas mediante reentrenamiento.">
+```
+
+::: {.notes}
+1:05 min.
+Separamos treinta y cuatro temporadas de desarrollo y diez de prueba. En desarrollo los cinco bloques consecutivos actúan como validaciones rotativas, no como ventanas expansivas. Se ajusta la rejilla por RMSE o Brier; después se promedian quince miembros entrenados con bootstrap de temporadas. La dispersión entre miembros no es un intervalo de confianza. Existe una limitación central: el preprocesamiento inicial se estimó con el periodo completo. Al repetir solo la transformación en desarrollo, la prevalencia de prueba pasa de 27,8 a 38,2 por ciento para una desviación. No se reentrenaron los modelos bajo ese cambio. Además, la preferencia final por Ridge considera la prueba. La comparación es retrospectiva, no una validación operacional sin sesgo.
+:::
+
+## Análisis exploratorio {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_09.png" alt="04 / EXPLORACIÓN La muestra de prueba es más cálida y los predictores pierden memoria PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 09 Frecuencia de eventos · tabla del informe Correlaciones rezagadas · desarrollo La frecuencia de +1 σ aumenta de 12,8 % a 27,8 %. Tmax, humedad y suelo aportan más señal a corto plazo.">
+```
+
+::: {.notes}
+0:45 min.
+A una semana, los días sobre una desviación pasan del 12,8 al 27,8 por ciento entre desarrollo y prueba. Para el umbral más exigente pasan del 4,4 al 13,1 por ciento. La mediana de duración de los episodios también aumenta. Las correlaciones de desarrollo indican que Tmax reciente conserva señal a una semana, pero la pierde con el horizonte; humedad y radiación presentan asociaciones consistentes. Esto ayuda a entender las dificultades de transferencia al periodo reciente.
+
+Fuentes visuales: frecuencia derivada de la tabla de eventos del informe (12,8 %, 27,8 %, 4,4 %, 13,1 %); correlaciones: figura 2 original.
+:::
+
+## Resultados de regresión {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_10.png" alt="05 / RESULTADOS SUPERVISADOS Regresión: Ridge obtiene el menor RMSE en prueba PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 10 RMSE y correlación por horizonte: validación cruzada y prueba, por separado. 0,758 °C RMSE Ridge · 1 semana 23,9 % mejora frente a climatología · S1 1,8 % mejora frente a climatología · S6 En validación, las diferencias entre los tres algoritmos son pequeñas; en prueba, la ventaja de Ridge cae con el horizonte.">
+```
+
+::: {.notes}
+1:05 min.
+En validación los tres algoritmos reducen el RMSE a una semana de 0,86 a aproximadamente 0,69 grados; las diferencias entre ellos son pequeñas frente a la dispersión de los folds. En prueba, Ridge obtiene 0,758 frente a 0,996 de climatología y 0,826 de persistencia. La mejora cercana al 24 por ciento a una semana se reduce al 1,8 por ciento a seis. Los árboles ofrecen menor ventaja en prueba. Alfa de regresión queda en el máximo de la rejilla, uno, lo que aconseja explorar una rejilla más amplia en un análisis futuro. La superioridad de Ridge es descriptiva y debe interpretarse junto a las limitaciones de validación.
+
+Figura 3 original del informe, con RMSE y correlación en CV y prueba.
+:::
+
+## Resultados de clasificación {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_11.png" alt="05 / RESULTADOS SUPERVISADOS Clasificación: la discriminación se deteriora con el plazo PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 11 ROC-AUC y PR-AUC por umbral. En CV, Ridge y bosque: ROC-AUC 0,77–0,78 a S1 (+1 σ). 0,791 ROC-AUC Ridge · +1 σ · S1 0,169 Brier Ridge · +1 σ · S1 0,738 ROC-AUC bosque · +1,5 σ · S1 A +1 σ, Ridge supera la probabilidad histórica constante en Brier Score; la persistencia sigue siendo competitiva en detección.">
+```
+
+::: {.notes}
+1:05 min.
+Para una desviación, Ridge alcanza un ROC-AUC de 0,791 y Brier de 0,169 a una semana. La persistencia logra 0,772 y 0,176, de modo que sigue siendo competitiva. El umbral de una y media desviaciones es más difícil: el bosque alcanza un AUC de 0,738 a una semana. La discriminación desciende a horizontes largos. Conviene distinguir la climatología modal de una probabilidad histórica constante; Ridge supera esta última en Brier para una desviación, con una mejora casi nula a seis semanas. Una buena discriminación no implica necesariamente buena detección a un umbral particular.
+
+Figura 4 original del informe: ROC-AUC y PR-AUC en CV y prueba, para ambos umbrales.
+:::
+
+## Análisis de errores e importancia de variables {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_12.png" alt="05 / RESULTADOS SUPERVISADOS Los errores revelan una transferencia limitada al periodo cálido PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 12 Detección a 1 semana (+1 σ) Importancia de predictores · bosque Modelo Aciertos Falsas alarmas Persistencia 219 / 334 97 Ridge 169 / 334 170 Bosque 60 / 334 57 Boosting 47 / 334 72 La prueba concentra episodios cálidos que los modelos subestiman. Ridge presenta sesgo medio negativo (−0,12 a −0,32 °C). La SST gana importancia con el horizonte, pero sus rezagos interpolados son colineales: importancia no implica habilidad predictiva ni causalidad.">
+```
+
+::: {.notes}
+0:50 min.
+Los errores binarios muestran esa diferencia. Persistencia detecta 219 de 334 eventos de la primera semana; Ridge detecta 169 y emite más falsas alarmas. Bosque y boosting detectan menos bajo los cortes elegidos. Los pronósticos continuos subestiman la amplitud de los episodios recientes. La importancia de las variables del bosque describe las divisiones realizadas durante el ajuste, no efectos causales. La SST gana importancia a plazos largos, pero su interpolación genera colinealidad y limita la interpretación.
+
+Figura 7 original, panel (a) del bosque aleatorio y escala común, sin alterar sus valores.
+:::
+
+## Metodología no supervisada {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_13.png" alt="06 / METODOLOGÍA NO SUPERVISADA Cómo se construyen los regímenes antecedentes PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 13 5 040 fechas de desarrollo · 8 anomalías estandarizadas · distancia euclidiana · noviembre–marzo K-medias · principal min Σ‖xᵢ − μₖ‖² Asigna cada fecha al centroide más cercano y recalcula las medias hasta converger. K = 2–6 · 15 inicializaciones PAM · contraste min Σ d(xᵢ, mₖ) El centro es una observación real (medoide). BUILD + SWAP minimiza distancias a los medoides. Menor sensibilidad a extremos Ward · contraste min ΔWSS Fusiona los dos grupos cuyo aumento de variabilidad interna es menor; corta el dendrograma en K grupos. Jerárquico aglomerativo Selección de K: máximo ASW; se contrasta con WSS y Calinski–Harabasz. Sin Tmax ni SST. En prueba se asigna cada fecha al centroide más cercano, sin reajustar K-medias.">
+```
+
+::: {.notes}
+1:05 min.
+Para el análisis no supervisado representamos cada fecha antecedente con ocho anomalías atmosféricas y terrestres, sin Tmax ni SST. Estandarizamos con desarrollo y usamos distancia euclidiana. K-medias alterna asignación al centroide más cercano y actualización de las medias, minimizando la suma de cuadrados intragrupo. PAM usa medoides, que son fechas reales; mediante construcción y permutas busca minimizar la suma de distancias y sirve como contraste frente a valores extremos. Ward parte de observaciones individuales y fusiona los grupos con menor incremento de variación interna. Evaluamos de dos a seis grupos; el mayor ancho medio de silueta de K-medias determina K. PAM y Ward no reemplazan el método principal. En prueba congelamos la escala y los centroides.
+:::
+
+## Evaluación de conglomerados {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_14.png" alt="06 / APRENDIZAJE NO SUPERVISADO Dos regímenes antecedentes, interpretables pero solapados PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 14 8 variables sin Tmax ni SST · distancia euclidiana · K-medias principal; PAM y Ward como contraste. Selección de K: 2–6 grupos Centroides K-medias · K = 2 K = 2: ASW 0,211; varianza entre grupos 23,4 %; concordancia media 93,4 % al omitir 7 temporadas (30 repeticiones).">
+```
+
+::: {.notes}
+1:00 min.
+La silueta compara la distancia media al propio grupo con la distancia al grupo alternativo más cercano. Un valor de uno indica separación fuerte, cero indica frontera y valores negativos sugieren asignaciones dudosas. Para K-medias el máximo es 0,211 en dos grupos; Calinski–Harabasz también favorece dos. El grupo seco y soleado comprende aproximadamente 65 por ciento de las fechas, y el húmedo 35. La concordancia media es 93,4 por ciento al omitir siete temporadas en treinta repeticiones. Es estabilidad de asignaciones, no separación perfecta. PAM alcanza 79,8 por ciento de concordancia con K-medias y Ward 67,6; la partición depende del método.
+
+Figura 8 original, paneles (a) y (b), con centroides en DE y criterios ASW/CH.
+:::
+
+## Integración de resultados {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_15.png" alt="07 / INTEGRACIÓN El estado seco antecede a más calor, no necesariamente a mayor predictibilidad PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 15 Frecuencia de calor por régimen antecedente Correlación de Ridge · prueba e IC 95 % A una semana, prueba: 38,0 % tras estado seco vs 11,6 % tras estado húmedo. Desde cuatro semanas el contraste se atenúa.">
+```
+
+::: {.notes}
+1:00 min.
+Asignamos a cada objetivo el régimen de la fecha antecedente t menos siete h días. En prueba, a una semana, el 38 por ciento de los días antecedidos por el estado seco son eventos, frente al 11,6 por ciento del húmedo. La asociación disminuye con el plazo. En regresión la correlación de Ridge parece mayor bajo el estado húmedo a plazos medios y largos, pero los intervalos obtenidos al remuestrear temporadas se solapan. No podemos concluir que el régimen mejore el pronóstico ni establecer causalidad. El aumento de eventos ocurre dentro de ambos grupos.
+
+Figura 8 original, paneles (c) y (d), sin alterar sus valores.
+:::
+
+## Conclusiones y recomendaciones {.diapositiva-fiel}
+
+```{=html}
+<img class="lamina" src="recursos/diapositiva_16.png" alt="08 / CONCLUSIONES Una señal de corto plazo; la validez operacional aún debe demostrarse PUCP  /  Aprendizaje Estadístico I  /  Grupo 4 16 Respuesta principal La habilidad es mayor a 1–2 semanas. Ridge conserva ventajas en RMSE; persistencia es competitiva para detectar eventos. Respuesta complementaria Se identifican estados secos y húmedos, estables en remuestreo pero débilmente separados. La asociación con calor decae con el plazo. Implicación El desempeño no basta para recomendar un sistema de alertas. La evidencia es retrospectiva y la selección final considera la prueba. Siguientes pasos Reestimar climatología, tendencia y σ dentro de cada fold. Usar SST con disponibilidad verificable y ampliar rejillas. Validar en temporadas adicionales e integrar regímenes; contrastar con ECMWF S2S. La aportación del estudio es identificar qué señal existe y dónde deja de ser útil, sin confundir asociación con causalidad.">
+```
+
+::: {.notes}
+1:00 min.
+En síntesis, hay evidencia retrospectiva de señal a corto plazo, especialmente para las anomalías continuas. La persistencia es una referencia exigente para las alertas. El aprendizaje no supervisado identifica condiciones antecedentes interpretables asociadas con la frecuencia de calor, pero no demuestra diferencias concluyentes en predictibilidad. Para una aplicación operacional es indispensable rehacer la climatología, tendencia y escala dentro de cada partición, verificar disponibilidad de SST, ampliar las rejillas y validar con temporadas nuevas. La aportación es comprender qué señal existe y cómo se debilita conforme aumenta el plazo.
+:::

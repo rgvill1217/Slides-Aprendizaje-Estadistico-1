@@ -1,0 +1,18 @@
+/*-- scss:defaults --*/
+$body-bg: #ffffff;
+$body-color: #233b49;
+$link-color: #0c7975;
+$presentation-heading-color: #17364b;
+$presentation-heading-font: Arial, sans-serif;
+$font-family-sans-serif: Arial, sans-serif;
+$presentation-font-size-root: 29px;
+$presentation-h2-font-size: 1.65em;
+/*-- scss:rules --*/
+.reveal h2 { border-bottom: 3px solid #0c7975; padding-bottom: .3em; margin-bottom: .5em; }
+.reveal .takeaway { background: #e8f3f1; border-left: 5px solid #0c7975; padding: .35em .55em; font-size: .77em; margin-top: .45em; }
+.reveal .columns { gap: 1.5%; align-items: start; }
+.reveal .column img { max-height: 460px; object-fit: contain; }
+.reveal img { max-height: 460px; object-fit: contain; }
+.reveal table { font-size: .76em; }
+.reveal strong { color: #17364b; }
+.reveal .slide-number { color: #17364b; background: #e8f3f1; }
